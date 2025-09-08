@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>About Us - Blood Connect</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      background-color: #f8f9fa;
+    }
+
+    header {
+      background-color: #c0392b;
+      color: white;
+      padding: 40px 20px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 42px;
+      font-weight: bold;
+    }
+
+    header p {
+      margin: 10px 0 0;
+      font-size: 24px;
+      font-weight: 300;
+    }
+
+    .side-buttons {
+      position: fixed;
+      top: 140px;
+      left: 0;
+      width: 250px;
+      height: calc(100% - 140px);
+      background-color: white;
+      display: flex;
+      flex-direction: column;
+      padding: 60px 0 20px;
+      gap: 20px;
+      box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+    }
+
+    .side-buttons button {
+      width: 90%;
+      margin: 0 auto;
+      padding: 20px;
+      font-size: 20px;
+      border: none;
+      border-radius: 10px;
+      background-color: #c0392b;
+      color: white;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.3s;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .side-buttons button:hover {
+      background-color: #e74c3c;
+    }
+
+    main {
+      margin-left: 270px;
+      padding: 40px 30px;
+    }
+
+    .about-card {
+      background-color: white;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      max-width: 900px;
+      margin: auto;
+      position: relative;
+    }
+
+    .about-card h2 {
+      color: #c0392b;
+      margin-top: 0;
+    }
+
+    .about-card p {
+      font-size: 17px;
+      line-height: 1.7;
+      color: #333;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      font-size: 22px;
+      color: #c0392b;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .close-btn:hover {
+      color: #e74c3c;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Welcome to Blood Connect</h1>
+    <p>Where urgency meets emergency</p>
+  </header>
+
+  <div class="side-buttons">
+    <button onclick="location.href='home.html'">🏠 Home</button>
+    <button onclick="location.href='request.html'">🩸 Request</button>
+    <button onclick="location.href='calendar.html'">📅 Calendar</button>
+  </div>
+
+  <main>
+    <div class="about-card">
+      <button class="close-btn" onclick="location.href='home.html'">❌</button>
+      <h2>About Blood Connect</h2>
+      <p>
+        Blood Connect is a mobile application built to bridge the gap between blood donors and recipients by enabling real-time, location-based connections.
+        In critical situations where blood is urgently needed, our app helps recipients quickly find compatible donors nearby based on their blood type and location.
+        Donors can also use the app to stay informed about when they are eligible to donate again, ensuring safe and timely donations.
+      </p>
+      <p>
+        Using a smart filtering system, users can search or request blood by selecting their country, state, city, and area, allowing for highly localized matches.
+        The app also features a built-in calendar to track previous donations and determine the next eligible date based on gender-specific donation intervals —
+        every 3 months for males and 4 months for females.
+      </p>
+      <p>
+        To help spread awareness and reach more potential donors, Blood Connect offers WhatsApp sharing features, making it easy to share urgent blood requests
+        with friends, family, and local communities. Our goal is to create a reliable and accessible platform where every drop of blood counts and no life is
+        lost due to unavailability. Together, we’re building a stronger, more connected network of lifesavers.
+      </p>
+    </div>
+  </main>
+
+</body>
+</html>

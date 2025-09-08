@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Matching Donors - Blood Connect</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      background-color: #f8f9fa;
+      color: #333;
+    }
+
+    header {
+      background-color: #c0392b;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 30px auto;
+      padding: 20px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 {
+      color: #c0392b;
+      text-align: center;
+    }
+
+    .donor-card {
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .donor-info {
+      flex: 1;
+    }
+
+    .donor-name {
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .donor-detail {
+      margin: 5px 0;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .actions button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 20px;
+    }
+
+    .actions button:hover {
+      color: #c0392b;
+    }
+
+    .back {
+      text-align: center;
+      margin-top: 30px;
+    }
+
+    .back a {
+      text-decoration: none;
+      color: #c0392b;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Matched Donors</h1>
+</header>
+
+<div class="container">
+  <h2>Available Donors</h2>
+  <div id="donorList"></div>
+
+  <div class="back">
+    <a href="home.html">← Back to Home</a>
+  </div>
+</div>
+
+<script>
+  const donors = JSON.parse(sessionStorage.getItem("matches") || "[]");
+
+  const donorList = document.getElementById("donorList");
+
+  if (donors.length === 0) {
+    donorList.innerHTML = "<p>No matching donors found.</p>";
+  } else {
+    donors.forEach(donor => {
+      const card = document.createElement("div");
+      card.className = "donor-card";
+
+      const info = document.createElement("div");
+      info.className = "donor-info";
+      info.innerHTML = `
+        <div class="donor-name">${donor.name || "Unnamed Donor"}</div>
+        <div class="donor-detail">Blood Type: ${donor.bloodType}</div>
+        <div class="donor-detail">Contact: ${donor.contact}</div>
+        <div class="donor-detail">Pincode: ${donor.pincode}</div>
+      `;
+
+      const actions = document.createElement("div");
+      actions.className = "actions";
+
+      // Message icon (opens WhatsApp or SMS)
+      const msgBtn = document.createElement("button");
+      msgBtn.innerHTML = "💬";
+      msgBtn.title = "Message";
+      msgBtn.onclick = () => {
+        const message = `Hi ${donor.name}, we need ${donor.bloodType} blood in your area. Please help if you're available.`;
+        const phone = donor.contact;
+        if (/^[6-9]\d{9}$/.test(phone)) {
+          window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(message)}`, "_blank");
+        } else {
+          alert("Invalid phone number for WhatsApp");
+        }
+      };
+
+      // Call icon
+      const callBtn = document.createElement("button");
+      callBtn.innerHTML = "📞";
+      callBtn.title = "Call";
+      callBtn.onclick = () => {
+        if (donor.contact) {
+          window.location.href = `tel:${donor.contact}`;
+        } else {
+          alert("Phone number not available.");
+        }
+      };
+
+      // Report icon (placeholder)
+      const reportBtn = document.createElement("button");
+      reportBtn.innerHTML = "🚩";
+      reportBtn.title = "Report";
+      reportBtn.onclick = () => {
+        alert("Donor report submitted. Thank you.");
+      };
+
+      // Location icon (opens my_map.html)
+      const locationBtn = document.createElement("button");
+      locationBtn.innerHTML = "📍";
+      locationBtn.title = "View Location";
+      locationBtn.onclick = () => {
+        window.location.href = "my_map.html";
+      };
+
+      actions.appendChild(msgBtn);
+      actions.appendChild(callBtn);
+      actions.appendChild(reportBtn);
+      actions.appendChild(locationBtn);
+
+      card.appendChild(info);
+      card.appendChild(actions);
+
+      donorList.appendChild(card);
+    });
+  }
+</script>
+
+</body>
+</html>
+
+

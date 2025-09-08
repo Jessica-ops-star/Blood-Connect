@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Home - Blood Connect</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      background-color: #f8f9fa;
+    }
+    header {
+      background-color: #c0392b;
+      color: white;
+      padding: 40px 20px;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 42px;
+      font-weight: bold;
+    }
+    header p {
+      margin: 10px 0 0;
+      font-size: 24px;
+      font-weight: 300;
+    }
+    .side-buttons {
+      position: fixed;
+      top: 140px;
+      left: 0;
+      width: 250px;
+      height: calc(100% - 140px);
+      background-color: white;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding: 20px 0;
+      box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+      overflow-y: auto; /* Enable vertical scrolling */
+    }
+    .side-buttons button {
+      width: 90%;
+      margin: 0 auto;
+      padding: 20px;
+      font-size: 20px;
+      border: none;
+      border-radius: 10px;
+      background-color: #c0392b;
+      color: white;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.3s;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .side-buttons button:hover {
+      background-color: #e74c3c;
+    }
+    main {
+      margin-left: 250px;
+      padding: 20px;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      width: 90%;
+      max-width: 400px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    label { display: block; margin-top: 10px; }
+    input, select {
+      width: 100%; padding: 8px; margin-top: 4px;
+      border: 1px solid #ccc; border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Welcome to Blood Connect</h1>
+    <p>Where urgency meets emergency</p>
+  </header>
+
+  <div class="side-buttons">
+    <button onclick="openProfile()">👤 Profile</button>
+    <button onclick="location.href='request.html'">🩸 Request</button>
+    <button onclick="location.href='about.html'">ℹ️ About Us</button>
+    <button onclick="location.href='calendar.html'">📅 Calendar</button>
+    <button onclick="location.href='setting.html'">⚙️ Settings</button>
+  </div>
+
+  <main>
+    <div id="profileModal" class="modal">
+      <div class="modal-content">
+        <h3>Your Profile</h3>
+        <label>Name: <input type="text" id="profileName"></label>
+        <label>Blood Type: <input type="text" id="profileBlood"></label>
+        <label>Gender: <select id="profileGender">
+          <option>Male</option><option>Female</option><option>Prefer not to say</option>
+        </select></label>
+        <label>Area: <input type="text" id="profileArea"></label>
+        <label>City: <input type="text" id="profileCity"></label>
+        <label>State: <input type="text" id="profileState"></label>
+        <label>Country: <input type="text" id="profileCountry"></label>
+        <label>Pincode: <input type="text" id="profilePincode"></label>
+        <label>Last Donated: <input type="date" id="profileLastDonated"></label>
+        <button onclick="confirmSave()">Save</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function openProfile() {
+      const profile = JSON.parse(localStorage.getItem("profile") || "{}");
+      document.getElementById("profileName").value = profile.name || "";
+      document.getElementById("profileBlood").value = profile.bloodType || "";
+      document.getElementById("profileGender").value = profile.gender || "";
+      document.getElementById("profileArea").value = profile.area || "";
+      document.getElementById("profileCity").value = profile.city || "";
+      document.getElementById("profileState").value = profile.state || "";
+      document.getElementById("profileCountry").value = profile.country || "";
+      document.getElementById("profilePincode").value = profile.pincode || "";
+      document.getElementById("profileLastDonated").value = profile.lastDonated || "";
+      document.getElementById("profileModal").style.display = "flex";
+    }
+
+    function confirmSave() {
+      if (confirm("Are you sure you want to save these changes to your profile?")) {
+        saveProfile();
+      }
+    }
+
+    function saveProfile() {
+      const profile = {
+        name: document.getElementById("profileName").value,
+        bloodType: document.getElementById("profileBlood").value,
+        gender: document.getElementById("profileGender").value,
+        area: document.getElementById("profileArea").value,
+        city: document.getElementById("profileCity").value,
+        state: document.getElementById("profileState").value,
+        country: document.getElementById("profileCountry").value,
+        pincode: document.getElementById("profilePincode").value,
+        lastDonated: document.getElementById("profileLastDonated").value
+      };
+
+      fetch("http://localhost:3000/update", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(profile)
+      })
+      .then(res => {
+        if (res.ok) {
+          localStorage.setItem("profile", JSON.stringify(profile));
+          document.getElementById("profileModal").style.display = "none";
+        } else {
+          alert("Error updating profile");
+        }
+      })
+      .catch(err => {
+        console.error(err);
+        alert("Error updating profile");
+      });
+    }
+
+    // Close modal on outside click
+    window.addEventListener("click", (e) => {
+      const modal = document.getElementById("profileModal");
+      if (e.target === modal) modal.style.display = "none";
+    });
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+

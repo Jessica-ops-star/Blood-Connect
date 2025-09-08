@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Register to Continue</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f8f9fa;
+      padding: 40px 20px;
+    }
+
+    form {
+      background: #fff;
+      padding: 30px;
+      border-radius: 10px;
+      max-width: 600px;
+      margin: auto;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+    }
+
+    h3 {
+      text-align: center;
+      color: #c0392b;
+      margin-bottom: 25px;
+      font-size: 26px;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+
+    input:focus, select:focus {
+      border-color: #c0392b;
+      outline: none;
+    }
+
+    input[type="submit"] {
+      margin-top: 25px;
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      background-color: #c0392b;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    input[type="submit"]:hover {
+      background-color: #e74c3c;
+    }
+  </style>
+</head>
+<body>
+
+  <form id="donorForm">
+    <h3>Register to Continue</h3>
+
+    <label for="name">Full Name:</label>
+    <input type="text" name="name" id="name" required>
+
+    <label for="bloodType">Blood Type:</label>
+    <select name="bloodType" id="bloodType" required>
+      <option value="">Select your blood type</option>
+      <option>A1+</option><option>A1-</option>
+      <option>A2+</option><option>A2-</option>
+      <option>A+</option><option>A-</option>
+      <option>B+</option><option>B-</option>
+      <option>AB+</option><option>AB-</option>
+      <option>O+</option><option>O-</option>
+      <option>Bombay</option><option>HH</option>
+    </select>
+
+    <label for="gender">Gender:</label>
+    <select name="gender" id="gender" required>
+      <option value="">Select</option>
+      <option>Male</option>
+      <option>Female</option>
+      <option>Prefer not to say</option>
+    </select>
+
+    <label for="country">Country:</label>
+    <select id="country" name="country" required></select>
+
+    <label for="state">State:</label>
+    <select id="state" name="state" required></select>
+
+    <label for="city">City:</label>
+    <select id="city" name="city" required></select>
+
+    <label for="area">Area:</label>
+    <input type="text" name="area" id="area" required>
+
+    <label for="pincode">Pincode:</label>
+    <input type="text" id="pincode" name="pincode" pattern="\d{6}" required>
+
+    <label for="lastDonated">Last Donation Date <span style="font-weight: normal; font-size: 12px;">(optional)</span>:</label>
+    <input type="date" id="lastDonated" name="lastDonated">
+
+    <input type="submit" value="Submit">
+  </form>
+
+  <script>
+    const countrySelect = document.getElementById("country");
+    const stateSelect = document.getElementById("state");
+    const citySelect = document.getElementById("city");
+
+    const preloadCountries = async () => {
+      const res = await fetch("https://countriesnow.space/api/v0.1/countries/positions");
+      const data = await res.json();
+      data.data.forEach(country => {
+        const opt = document.createElement("option");
+        opt.value = country.name;
+        opt.textContent = country.name;
+        countrySelect.appendChild(opt);
+      });
+    };
+
+    const loadStates = async (country) => {
+      const res = await fetch("https://countriesnow.space/api/v0.1/countries/states", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ country })
+      });
+      const data = await res.json();
+      return data.data?.states?.map(s => s.name) || [];
+    };
+
+    const loadCities = async (country, state) => {
+      const res = await fetch("https://countriesnow.space/api/v0.1/countries/state/cities", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ country, state })
+      });
+      const data = await res.json();
+      return data.data || [];
+    };
+
+    const populateSelect = (select, items) => {
+      select.innerHTML = '<option value="">Select</option>';
+      items.forEach(item => {
+        const opt = document.createElement("option");
+        opt.value = item;
+        opt.textContent = item;
+        select.appendChild(opt);
+      });
+    };
+
+    preloadCountries();
+
+    countrySelect.addEventListener("change", async () => {
+      populateSelect(stateSelect, []);
+      populateSelect(citySelect, []);
+      const states = await loadStates(countrySelect.value);
+      populateSelect(stateSelect, states);
+    });
+
+    stateSelect.addEventListener("change", async () => {
+      populateSelect(citySelect, []);
+      const cities = await loadCities(countrySelect.value, stateSelect.value);
+      populateSelect(citySelect, cities);
+    });
+
+    document.getElementById("donorForm").addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      const formData = {
+        name: document.getElementById("name").value,
+        bloodType: document.getElementById("bloodType").value,
+        gender: document.getElementById("gender").value,
+        country: document.getElementById("country").value,
+        state: document.getElementById("state").value,
+        city: document.getElementById("city").value,
+        area: document.getElementById("area").value,
+        pincode: document.getElementById("pincode").value,
+        lastDonated: document.getElementById("lastDonated").value
+      };
+
+      try {
+        await fetch("http://localhost:3000/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(formData)
+        });
+
+        localStorage.setItem("profile", JSON.stringify(formData));
+        window.location.href = "home.html";
+      } catch (error) {
+        alert("Error while registering donor.");
+        console.error(error);
+      }
+    });
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+

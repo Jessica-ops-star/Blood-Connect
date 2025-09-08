@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>OTP Verification - BloodConnect</title>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f8f9fa;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      background: #ffffff;
+      padding: 40px;
+      border-radius: 10px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    h1 {
+      color: #c0392b;
+      font-size: 24px;
+      margin-bottom: 20px;
+    }
+
+    #otpInputs {
+      display: flex;
+      justify-content: space-between;
+      margin: 20px 0;
+    }
+
+    #otpInputs input {
+      width: 40px;
+      height: 50px;
+      font-size: 24px;
+      text-align: center;
+      border: none;
+      border-bottom: 2px solid #ccc;
+      background: none;
+      outline: none;
+    }
+
+    #otpInputs input:focus {
+      border-bottom: 2px solid #c0392b;
+    }
+
+    .btn {
+      background-color: #c0392b;
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s;
+      margin: 10px 5px;
+    }
+
+    .btn:disabled {
+      background-color: #aaa;
+      cursor: not-allowed;
+    }
+
+    .btn:hover:enabled {
+      background-color: #e74c3c;
+    }
+
+    #message {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>OTP Verification</h1>
+    <p id="phoneMsg">Enter the OTP sent to your phone number</p>
+
+    <div id="otpInputs">
+      <input type="text" maxlength="1" />
+      <input type="text" maxlength="1" />
+      <input type="text" maxlength="1" />
+      <input type="text" maxlength="1" />
+      <input type="text" maxlength="1" />
+      <input type="text" maxlength="1" />
+    </div>
+
+    <div id="recaptcha-container"></div>
+
+    <div>
+      <button class="btn" onclick="verifyOTP()" id="verifyBtn" disabled>Verify</button>
+      <button class="btn" onclick="resendOTP()" id="resendBtn">Resend OTP</button>
+    </div>
+
+    <div id="message"></div>
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyA6lOybz13WAywkWXK-2AMQsInBjISjjAE",
+      authDomain: "send-otp-11687.firebaseapp.com",
+      projectId: "send-otp-11687",
+      storageBucket: "send-otp-11687.appspot.com",
+      messagingSenderId: "1054938239935",
+      appId: "1:1054938239935:web:5ec2f534790b242d13070a"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+
+    let confirmationResult = null;
+    let recaptchaVerifier;
+    const inputs = document.querySelectorAll("#otpInputs input");
+    const message = document.getElementById("message");
+    const phoneMsg = document.getElementById("phoneMsg");
+    const verifyBtn = document.getElementById("verifyBtn");
+
+    const params = new URLSearchParams(window.location.search);
+    const rawPhone = params.get("phone");
+    const phoneNumber = rawPhone.startsWith('+') ? rawPhone : '+91' + rawPhone;
+
+    if (!rawPhone) {
+      phoneMsg.innerText = "❌ Phone number not found. Please register again.";
+    } else {
+      phoneMsg.innerText = `Sending OTP to ${phoneNumber}...`;
+      recaptchaVerifier = new firebase.auth.RecaptchaVerifier("recaptcha-container", {
+        size: "invisible",
+        callback: function (response) {}
+      });
+
+      recaptchaVerifier.render().then(() => {
+        auth.signInWithPhoneNumber(phoneNumber, recaptchaVerifier)
+          .then(result => {
+            confirmationResult = result;
+            message.innerText = "✅ OTP sent. Please enter it below.";
+            message.style.color = "green";
+            phoneMsg.innerText = `Enter the OTP sent to ${phoneNumber}`;
+            verifyBtn.disabled = false;
+          })
+          .catch(err => {
+            message.innerText = "❌ Failed to send OTP: " + err.message;
+            message.style.color = "red";
+          });
+      });
+    }
+
+    function verifyOTP() {
+      const code = Array.from(inputs).map(inp => inp.value).join("");
+      if (!confirmationResult) {
+        message.innerText = "❌ OTP session not ready yet. Wait for OTP to send.";
+        message.style.color = "red";
+        return;
+      }
+      confirmationResult.confirm(code)
+        .then(() => {
+          message.innerText = "✅ OTP Verified. Redirecting...";
+          message.style.color = "green";
+
+          fetch("http://localhost:3000/save-phone", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ phone: phoneNumber })
+          })
+            .then(res => res.json())
+            .then(data => console.log("✅ Backend received:", data))
+            .catch(err => console.error("❌ Backend error:", err));
+
+          setTimeout(() => {
+            window.location.href = `detail.html?phone=${encodeURIComponent(phoneNumber)}`;
+          }, 1000);
+        })
+        .catch(err => {
+          message.innerText = "❌ Incorrect OTP.";
+          message.style.color = "red";
+        });
+    }
+
+    function resendOTP() {
+      inputs.forEach(input => input.value = "");
+      inputs[0].focus();
+      verifyBtn.disabled = true;
+
+      document.getElementById("recaptcha-container").innerHTML = "";
+      recaptchaVerifier = new firebase.auth.RecaptchaVerifier("recaptcha-container", {
+        size: "invisible",
+        callback: function (response) {}
+      });
+
+      recaptchaVerifier.render().then(() => {
+        auth.signInWithPhoneNumber(phoneNumber, recaptchaVerifier)
+          .then(result => {
+            confirmationResult = result;
+            message.innerText = "✅ OTP resent.";
+            message.style.color = "green";
+            verifyBtn.disabled = false;
+          })
+          .catch(err => {
+            message.innerText = "❌ Failed to resend OTP: " + err.message;
+            message.style.color = "red";
+          });
+      });
+    }
+
+    inputs.forEach((input, index) => {
+      input.addEventListener("input", () => {
+        if (input.value.length === 1 && index < inputs.length - 1) {
+          inputs[index + 1].focus();
+        }
+      });
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" && input.value === "" && index > 0) {
+          inputs[index - 1].focus();
+          inputs[index - 1].value = "";
+          e.preventDefault();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
