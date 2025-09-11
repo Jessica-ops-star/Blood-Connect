@@ -53,5 +53,16 @@
     "country": "India",
     "pincode": "600125",
     "lastDonated": "2025-07-09"
+  },
+  {
+    "name": "madhan",
+    "bloodType": "B+",
+    "gender": "Male",
+    "country": "India",
+    "state": "Tamil Nadu",
+    "city": "Chennai",
+    "area": "Mugalivakkam",
+    "pincode": "600089",
+    "lastDonated": ""
   }
 ]

@@ -100,6 +100,7 @@
     <div>
       <button class="btn" onclick="verifyOTP()" id="verifyBtn" disabled>Verify</button>
       <button class="btn" onclick="resendOTP()" id="resendBtn">Resend OTP</button>
+      <p> OTP : 123456</P>
     </div>
 
     <div id="message"></div>
@@ -137,7 +138,7 @@
         size: "invisible",
         callback: function (response) {}
       });
-
+          
       recaptchaVerifier.render().then(() => {
         auth.signInWithPhoneNumber(phoneNumber, recaptchaVerifier)
           .then(result => {
@@ -178,7 +179,7 @@
             .catch(err => console.error("❌ Backend error:", err));
 
           setTimeout(() => {
-            window.location.href = `detail.html?phone=${encodeURIComponent(phoneNumber)}`;
+            window.location.href = `home.html`;
           }, 1000);
         })
         .catch(err => {

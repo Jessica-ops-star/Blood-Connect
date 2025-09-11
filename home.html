@@ -92,11 +92,12 @@
   </header>
 
   <div class="side-buttons">
-    <button onclick="openProfile()">👤 Profile</button>
-    <button onclick="location.href='request.html'">🩸 Request</button>
-    <button onclick="location.href='about.html'">ℹ️ About Us</button>
-    <button onclick="location.href='calendar.html'">📅 Calendar</button>
-    <button onclick="location.href='setting.html'">⚙️ Settings</button>
+  <button onclick="openProfile()">👤 Profile</button>
+  <button id="donateBloodBtn" class="btn btn-primary">Donate Blood</button>
+  <button onclick="location.href='request.html'">🩸 Request</button>
+  <button onclick="location.href='about.html'">ℹ️ About Us</button>
+  <button onclick="location.href='calendar.html'">📅 Calendar</button>
+  <button onclick="location.href='setting.html'" id="settingsBtn">⚙️ Settings</button>
   </div>
 
   <main>
@@ -117,9 +118,93 @@
         <button onclick="confirmSave()">Save</button>
       </div>
     </div>
+    <div id="donateBloodModal" class="modal" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:9999;background:rgba(0,0,0,0.85);justify-content:center;align-items:center;">
+      <div class="modal-content" style="width:100vw;height:100vh;max-width:none;max-height:none;border-radius:0;padding:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;background:white;">
+        <div style="width:100vw;background:#c0392b;padding:30px 0 20px 0;text-align:center;">
+          <span style="color:white;font-size:2rem;font-weight:bold;letter-spacing:1px;">Donate Blood</span>
+        </div>
+        <div style="width:100%;max-width:600px;margin:auto;padding:40px 10px;">
+          <form id="donateBloodForm">
+            <div id="donorMatchInfo" style="margin-bottom:15px;color:#c0392b;font-weight:bold;text-align:center;"></div>
+            <label for="donorName">Your Name</label>
+            <input type="text" id="donorName" required>
+
+            <label for="donorBloodType">Blood Type</label>
+            <select id="donorBloodType" required>
+              <option value="">Select blood type</option>
+              <option value="A1+">A1+</option>
+              <option value="A1-">A1-</option>
+              <option value="A2+">A2+</option>
+              <option value="A2-">A2-</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+              <option value="Bombay">Bombay</option>
+              <option value="HH">HH</option>
+            </select>
+
+            <label for="donorGender">Gender</label>
+            <select id="donorGender" required>
+              <option value="">Select</option>
+              <option>Male</option>
+              <option>Female</option>
+              <option>Prefer not to say</option>
+            </select>
+
+            <label for="donorCountry">Country</label>
+            <input type="text" id="donorCountry" required>
+
+            <label for="donorState">State</label>
+            <input type="text" id="donorState" required>
+
+            <label for="donorCity">City</label>
+            <input type="text" id="donorCity" required>
+
+            <label for="donorArea">Area</label>
+            <input type="text" id="donorArea" required>
+
+            <label for="donorPincode">Pincode</label>
+            <input type="text" id="donorPincode" required>
+
+            <label for="donorLastDonated">Last Donated Date <span style="font-weight:normal;font-size:12px;">(optional)</span></label>
+            <input type="date" id="donorLastDonated">
+
+            <button type="submit" style="margin-top:30px;width:100%;padding:12px;background-color:#c0392b;color:white;border:none;border-radius:8px;font-size:18px;cursor:pointer;">Submit as Donor</button>
+          </form>
+          <div style="margin-top:20px;text-align:center;">
+            <button id="closeDonateModal" style="background:#aaa;color:white;padding:10px 30px;border:none;border-radius:6px;font-size:16px;">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </main>
 
   <script>
+    // Show matching donor count for entered pincode and blood type
+    async function updateDonorMatchInfo() {
+      const pincode = document.getElementById('donorPincode').value.trim();
+      const bloodType = document.getElementById('donorBloodType').value.trim();
+      if (!pincode || !bloodType) {
+        document.getElementById('donorMatchInfo').innerText = '';
+        return;
+      }
+      try {
+        const res = await fetch('donors.json');
+        if (!res.ok) throw new Error('Failed to load donors');
+        const donors = await res.json();
+        const count = donors.filter(d => (d.pincode+'' === pincode) && (d.bloodType && d.bloodType.trim().toLowerCase() === bloodType.toLowerCase())).length;
+        document.getElementById('donorMatchInfo').innerText = `Donors in this area: ${count}`;
+      } catch {
+        document.getElementById('donorMatchInfo').innerText = '';
+      }
+    }
+    document.getElementById('donorPincode').addEventListener('input', updateDonorMatchInfo);
+    document.getElementById('donorBloodType').addEventListener('change', updateDonorMatchInfo);
     function openProfile() {
       const profile = JSON.parse(localStorage.getItem("profile") || "{}");
       document.getElementById("profileName").value = profile.name || "";
@@ -172,10 +257,50 @@
       });
     }
 
-    // Close modal on outside click
+    // Donate Blood Modal logic
+    document.getElementById('donateBloodBtn').onclick = function() {
+      document.getElementById('donateBloodModal').style.display = 'flex';
+    };
+    document.getElementById('closeDonateModal').onclick = function() {
+      document.getElementById('donateBloodModal').style.display = 'none';
+    };
+    // Close modals on outside click
     window.addEventListener("click", (e) => {
-      const modal = document.getElementById("profileModal");
-      if (e.target === modal) modal.style.display = "none";
+      const profileModal = document.getElementById("profileModal");
+      if (e.target === profileModal) profileModal.style.display = "none";
+      const donateModal = document.getElementById("donateBloodModal");
+      if (e.target === donateModal) donateModal.style.display = "none";
+    });
+
+    // Handle Donate Blood form submission
+    document.getElementById('donateBloodForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const donor = {
+        name: document.getElementById('donorName').value.trim(),
+        bloodType: document.getElementById('donorBloodType').value.trim(),
+        gender: document.getElementById('donorGender').value.trim(),
+        country: document.getElementById('donorCountry').value.trim(),
+        state: document.getElementById('donorState').value.trim(),
+        city: document.getElementById('donorCity').value.trim(),
+        area: document.getElementById('donorArea').value.trim(),
+        pincode: document.getElementById('donorPincode').value.trim(),
+        lastDonated: document.getElementById('donorLastDonated').value.trim()
+      };
+      try {
+        const res = await fetch('http://localhost:3000/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(donor)
+        });
+        if (res.ok) {
+          alert('Thank you for registering as a donor!');
+          document.getElementById('donateBloodModal').style.display = 'none';
+        } else {
+          alert('Error registering donor.');
+        }
+      } catch (err) {
+        alert('Server error. Please try again.');
+      }
     });
   </script>
 </body>
