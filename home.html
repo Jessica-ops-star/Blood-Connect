@@ -92,12 +92,12 @@
   </header>
 
   <div class="side-buttons">
-  <button onclick="openProfile()">👤 Profile</button>
-  <button id="donateBloodBtn" class="btn btn-primary">Donate Blood</button>
-  <button onclick="location.href='request.html'">🩸 Request</button>
-  <button onclick="location.href='about.html'">ℹ️ About Us</button>
-  <button onclick="location.href='calendar.html'">📅 Calendar</button>
-  <button onclick="location.href='setting.html'" id="settingsBtn">⚙️ Settings</button>
+    <button onclick="openProfile()">👤 Profile</button>
+    <button id="donateBloodBtn" class="btn btn-primary">Donate Blood</button>
+    <button onclick="location.href='request.html'">🩸 Request</button>
+    <button onclick="location.href='about.html'">ℹ️ About Us</button>
+    <button onclick="location.href='calendar.html'">📅 Calendar</button>
+    <button onclick="location.href='setting.html'" id="settingsBtn">⚙️ Settings</button>
   </div>
 
   <main>
@@ -185,7 +185,6 @@
   </main>
 
   <script>
-    // Show matching donor count for entered pincode and blood type
     async function updateDonorMatchInfo() {
       const pincode = document.getElementById('donorPincode').value.trim();
       const bloodType = document.getElementById('donorBloodType').value.trim();
@@ -205,6 +204,7 @@
     }
     document.getElementById('donorPincode').addEventListener('input', updateDonorMatchInfo);
     document.getElementById('donorBloodType').addEventListener('change', updateDonorMatchInfo);
+
     function openProfile() {
       const profile = JSON.parse(localStorage.getItem("profile") || "{}");
       document.getElementById("profileName").value = profile.name || "";
@@ -238,33 +238,45 @@
         lastDonated: document.getElementById("profileLastDonated").value
       };
 
-      fetch("http://localhost:3000/update", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(profile)
-      })
-      .then(res => {
-        if (res.ok) {
-          localStorage.setItem("profile", JSON.stringify(profile));
-          document.getElementById("profileModal").style.display = "none";
-        } else {
-          alert("Error updating profile");
-        }
-      })
-      .catch(err => {
-        console.error(err);
-        alert("Error updating profile");
-      });
+      fetch(`http://localhost:3000/get-profile?name=${encodeURIComponent(profile.name)}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data && !data.error) {
+            return fetch("http://localhost:3000/update", {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(profile)
+            });
+          } else {
+            return fetch("http://localhost:3000/register", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(profile)
+            });
+          }
+        })
+        .then(res => {
+          if (res.ok) {
+            localStorage.setItem("profile", JSON.stringify(profile));
+            document.getElementById("profileModal").style.display = "none";
+            alert("✅ Profile saved successfully!");
+          } else {
+            alert("❌ Error saving profile");
+          }
+        })
+        .catch(err => {
+          console.error(err);
+          alert("❌ Server error while saving profile");
+        });
     }
 
-    // Donate Blood Modal logic
     document.getElementById('donateBloodBtn').onclick = function() {
       document.getElementById('donateBloodModal').style.display = 'flex';
     };
     document.getElementById('closeDonateModal').onclick = function() {
       document.getElementById('donateBloodModal').style.display = 'none';
     };
-    // Close modals on outside click
+
     window.addEventListener("click", (e) => {
       const profileModal = document.getElementById("profileModal");
       if (e.target === profileModal) profileModal.style.display = "none";
@@ -272,7 +284,6 @@
       if (e.target === donateModal) donateModal.style.display = "none";
     });
 
-    // Handle Donate Blood form submission
     document.getElementById('donateBloodForm').addEventListener('submit', async function(e) {
       e.preventDefault();
       const donor = {
@@ -305,9 +316,6 @@
   </script>
 </body>
 </html>
-
-
-
 
 
 

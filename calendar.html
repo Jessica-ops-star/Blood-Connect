@@ -87,12 +87,13 @@
 
       const historyEl = document.getElementById("donationHistory");
 
-      // Get name from localStorage to fetch from backend
+      // Get profile from localStorage
       const profile = JSON.parse(localStorage.getItem("profile") || "{}");
       const userName = profile.name;
 
       if (!userName) {
-        alert("No user profile found.");
+        alert("Please update your profile first. Calendar will not load.");
+        historyEl.innerHTML = `<p style="color:red;">No user profile found. Please update your profile.</p>`;
         return;
       }
 
@@ -106,10 +107,10 @@
         }
 
         const lastDonated = donor.lastDonated;
-        const gender = donor.gender || "Male"; // Default to male if not set
+        const gender = donor.gender || "Male"; // Default male if not set
 
         if (lastDonated) {
-          // Show event on calendar
+          // Show donation event
           calendar.addEvent({
             title: "Donated Blood",
             start: lastDonated
@@ -120,9 +121,10 @@
           entry.innerHTML = `<strong>Date:</strong> ${lastDonated}<br><strong>Location:</strong> ${donor.city || 'N/A'}`;
           historyEl.appendChild(entry);
 
+          // Calculate next eligible donation date
           const lastDate = new Date(lastDonated);
           const nextEligible = new Date(lastDate);
-          const monthsToAdd = gender === "Female" ? 4 : 3;
+          const monthsToAdd = gender.toLowerCase() === "female" ? 4 : 3;
           nextEligible.setMonth(nextEligible.getMonth() + monthsToAdd);
 
           calendar.addEvent({
@@ -130,6 +132,21 @@
             start: nextEligible.toISOString().split('T')[0],
             color: 'green'
           });
+
+          // Show eligibility tracker
+          const today = new Date();
+          let eligibleMsg = '';
+          if (today >= nextEligible) {
+            eligibleMsg = `<span style="color:green;font-weight:bold;">You are eligible to donate again!</span>`;
+          } else {
+            const diffTime = nextEligible - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            eligibleMsg = `<span style="color:#c0392b;font-weight:bold;">Eligible to donate again in ${diffDays} day(s)</span>`;
+          }
+          const tracker = document.createElement("div");
+          tracker.className = "donation-entry";
+          tracker.innerHTML = eligibleMsg;
+          historyEl.appendChild(tracker);
         } else {
           historyEl.innerHTML = `<p>No donation history available.</p>`;
         }
