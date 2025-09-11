@@ -117,15 +117,36 @@
     <div id="info" class="info-box">
         <h3>Donor Search</h3>
         <div id="pincode-search">
-            <div class="pincode-input-group">
-                <input type="text" id="pincode-input" placeholder="Enter 6-digit pincode" maxlength="6">
-                <button id="pincode-search-btn">Search</button>
-            </div>
-            <div id="pincode-error"></div>
+                        <div class="pincode-input-group">
+                                <input type="text" id="pincode-input" placeholder="Enter 6-digit pincode" maxlength="6">
+                                <button id="pincode-search-btn">Search</button>
+                        </div>
+                        <div id="pincode-error"></div>
+                        <div style="margin-top:8px;">
+                                <label for="pincode-bloodtype" style="font-size:13px;">Blood Type:</label>
+                                <select id="pincode-bloodtype" style="margin-left:5px;">
+                                    <option value="">All</option>
+                                    <option value="A1+">A1+</option>
+                                    <option value="A1-">A1-</option>
+                                    <option value="A2+">A2+</option>
+                                    <option value="A2-">A2-</option>
+                                    <option value="A+">A+</option>
+                                    <option value="A-">A-</option>
+                                    <option value="B+">B+</option>
+                                    <option value="B-">B-</option>
+                                    <option value="AB+">AB+</option>
+                                    <option value="AB-">AB-</option>
+                                    <option value="O+">O+</option>
+                                    <option value="O-">O-</option>
+                                    <option value="Bombay">Bombay</option>
+                                    <option value="HH">HH</option>
+                                </select>
+                        </div>
+                        <div id="pincode-donor-count" style="margin-top:8px;color:#c0392b;font-weight:bold;text-align:center;"></div>
         </div>
         <p>Or click on the map to set a search area.</p>
         <div id="donor-count"></div>
-        <div id="gemini-buttons"></div>
+    <div id="gemini-buttons"></div>
     </div>
 
     <!-- Modal for showing generated request message -->
@@ -143,14 +164,8 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
     <script>
-        // --- DATA ---
-        const donors = [
-            { name: "Donor A", lat: 10.8088, lng: 78.6848 }, { name: "Donor B", lat: 10.8279, lng: 78.6975 },
-            { name: "Donor C", lat: 10.7625, lng: 78.7099 }, { name: "Donor D", lat: 10.7915, lng: 78.7037 },
-            { name: "Donor E", lat: 10.8523, lng: 78.7362 }, { name: "Donor F", lat: 10.7950, lng: 78.6750 },
-            { name: "Donor G", lat: 10.7850, lng: 78.6950 }, { name: "Donor H", lat: 10.8310, lng: 78.6810 },
-            { name: "Donor I", lat: 10.7580, lng: 78.7210 }, { name: "Donor J", lat: 10.8150, lng: 78.7100 }
-        ];
+    // --- DATA ---
+    let donors = [];
 
         // --- MAP INITIALIZATION ---
         const map = L.map('map').setView([10.7905, 78.7047], 13);
@@ -211,9 +226,8 @@
         /** Updates UI elements based on search results. */
         function updateUI() {
             if (!searchAreaCircle) return;
-            donorCountElement.innerHTML = `<strong>Found ${donorsFoundInArea} donor(s) in this area.</strong>`;
+            donorCountElement.innerHTML = '';
             geminiButtonsContainer.innerHTML = '';
-            
             if (donorsFoundInArea > 0) {
                 // Add button for drafting blood request
                 const bloodRequestButton = document.createElement('button');
@@ -261,6 +275,32 @@
         map.on('click', function(e) {
             setSearchArea(e.latlng);
         });
+
+        /** Show donor count for pincode and blood type */
+        async function updatePincodeDonorCount() {
+            const pincode = pincodeInput.value.trim();
+            const bloodType = document.getElementById('pincode-bloodtype').value;
+            if (!/^\d{6}$/.test(pincode)) {
+                document.getElementById('pincode-donor-count').innerText = '';
+                return;
+            }
+            try {
+                const res = await fetch('donors.json');
+                if (!res.ok) throw new Error('Failed to load donors');
+                const donors = await res.json();
+                let count = 0;
+                if (bloodType) {
+                  count = donors.filter(d => (d.pincode+'' === pincode) && (d.bloodType && d.bloodType.trim().toLowerCase() === bloodType.toLowerCase())).length;
+                } else {
+                  count = donors.filter(d => (d.pincode+'' === pincode)).length;
+                }
+                document.getElementById('pincode-donor-count').innerText = `Matching donors: ${count}`;
+            } catch {
+                document.getElementById('pincode-donor-count').innerText = '';
+            }
+        }
+        pincodeInput.addEventListener('input', updatePincodeDonorCount);
+        document.getElementById('pincode-bloodtype').addEventListener('change', updatePincodeDonorCount);
 
         /** Handles the pincode search button click. */
         async function handlePincodeSearch() {
@@ -320,9 +360,17 @@
             }
         };
 
-        // --- INITIAL EXECUTION ---
-        displayDonors();
-
+                // --- INITIAL EXECUTION ---
+                // Fetch donors.json and display donors on map
+                fetch('donors.json')
+                    .then(res => res.json())
+                    .then(data => {
+                        donors = data;
+                        displayDonors();
+                    })
+                    .catch(() => {
+                        // Handle error silently
+                    });
     </script>
 </body>
 </html>
